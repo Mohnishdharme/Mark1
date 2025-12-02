@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Crypto Trading Bot</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/simple-dashboard.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-robot"></i> Crypto Trading Bot</h1>
+            <p>Simple and efficient cryptocurrency trading automation</p>
+            <p><a href="advanced-dashboard.html" class="btn btn-primary" style="margin-top: 15px;"><i class="fas fa-rocket"></i> Advanced Dashboard</a></p>
+        </header>
+
+        <div class="dashboard">
+            <!-- Bot Control Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-gamepad"></i> Bot Control</h2>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label for="crypto-symbol">Trading Pair</label>
+                        <select id="crypto-symbol" class="form-control">
+                            <option value="ethusdt">ETH/USDT</option>
+                            <option value="btcusdt">BTC/USDT</option>
+                            <option value="bnbusdt">BNB/USDT</option>
+                            <option value="adausdt">ADA/USDT</option>
+                            <option value="solusdt">SOL/USDT</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Bot Status</label>
+                        <div id="bot-status" class="status-indicator status-stopped">STOPPED</div>
+                    </div>
+
+                    <div class="btn-group">
+                        <button id="start-btn" class="btn btn-success">
+                            <i class="fas fa-play"></i> Start Bot
+                        </button>
+                        <button id="stop-btn" class="btn btn-danger" disabled>
+                            <i class="fas fa-stop"></i> Stop Bot
+                        </button>
+                        <button id="close-btn" class="btn btn-warning" disabled>
+                            <i class="fas fa-times"></i> Close Position
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Market Data Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-chart-line"></i> Market Data</h2>
+                </div>
+                <div class="card-body">
+                    <div class="metric-grid">
+                        <div class="metric-card">
+                            <div class="metric-label">Current Price</div>
+                            <div id="current-price" class="metric-value">$0.00</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">24h Change</div>
+                            <div id="price-change" class="metric-value">0.00%</div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Last Updated</label>
+                        <div id="last-updated">Never</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Manual Trading Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-handshake"></i> Manual Trading</h2>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label for="trade-symbol">Trading Pair</label>
+                        <select id="trade-symbol" class="form-control">
+                            <option value="ETHUSDT">ETH/USDT</option>
+                            <option value="BTCUSDT">BTC/USDT</option>
+                            <option value="BNBUSDT">BNB/USDT</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="trade-side">Order Side</label>
+                        <select id="trade-side" class="form-control">
+                            <option value="BUY">BUY</option>
+                            <option value="SELL">SELL</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="trade-quantity">Quantity</label>
+                        <input type="number" id="trade-quantity" class="form-control" placeholder="Enter quantity" step="0.001">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="trade-price">Price (for limit orders)</label>
+                        <input type="number" id="trade-price" class="form-control" placeholder="Enter price" step="0.01">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="trade-stop-price">Stop Price (for stop loss/take profit)</label>
+                        <input type="number" id="trade-stop-price" class="form-control" placeholder="Enter stop price" step="0.01">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="trade-leverage">Leverage</label>
+                        <input type="number" id="trade-leverage" class="form-control" placeholder="Enter leverage" value="1" min="1" max="125">
+                    </div>
+                    
+                    <div class="btn-group">
+                        <button id="place-limit-order-btn" class="btn btn-success">
+                            <i class="fas fa-shopping-cart"></i> Place Limit Order
+                        </button>
+                        <button id="place-stop-loss-btn" class="btn btn-danger">
+                            <i class="fas fa-stop-circle"></i> Place Stop Loss
+                        </button>
+                        <button id="place-take-profit-btn" class="btn btn-warning">
+                            <i class="fas fa-bullseye"></i> Place Take Profit
+                        </button>
+                        <button id="set-leverage-btn" class="btn btn-primary">
+                            <i class="fas fa-cog"></i> Set Leverage
+                        </button>
+                    </div>
+                    
+                    <div class="form-group" style="margin-top: 15px;">
+                        <label>Trade Result</label>
+                        <div id="trade-result" class="alert" style="display: none;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Row Info Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-table"></i> Row Info</h2>
+                </div>
+                <div class="card-body">
+                    <div class="row-info-section">
+                        <div class="candle-header">
+                            <h3>1-Minute Candles (Last 100)</h3>
+                            <button id="gemini-btn" class="btn btn-primary">
+                                <i class="fas fa-robot"></i> Get AI Decision
+                            </button>
+                        </div>
+                        <div id="gemini-result" class="gemini-result hidden">
+                            <h4>AI Trading Decision</h4>
+                            <div class="decision-content">
+                                <div class="decision-item">
+                                    <span class="decision-label">Signal:</span>
+                                    <span id="decision-signal" class="decision-value">-</span>
+                                </div>
+                                <div class="decision-item">
+                                    <span class="decision-label">Reason:</span>
+                                    <span id="decision-reason" class="decision-value">-</span>
+                                </div>
+                                <div class="decision-item">
+                                    <span class="decision-label">Prediction:</span>
+                                    <span id="decision-prediction" class="decision-value">-</span>
+                                </div>
+                                <div class="decision-item">
+                                    <span class="decision-label">Price:</span>
+                                    <span id="decision-price" class="decision-value">-</span>
+                                </div>
+                                <div class="decision-item">
+                                    <span class="decision-label">Quantity:</span>
+                                    <span id="decision-quantity" class="decision-value">-</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="candle-table">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Open</th>
+                                        <th>High</th>
+                                        <th>Low</th>
+                                        <th>Close</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="one-minute-candles">
+                                    <tr>
+                                        <td colspan="5" class="no-data">Loading data...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+
+            <!-- 15-Minute Candles Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-table"></i> 15-Minute Candles (Last 30)</h2>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="candle-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Open</th>
+                                    <th>High</th>
+                                    <th>Low</th>
+                                    <th>Close</th>
+                                </tr>
+                            </thead>
+                            <tbody id="fifteen-minute-candles">
+                                <tr>
+                                    <td colspan="5" class="no-data">Loading data...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Indicator Data Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-calculator"></i> Technical Indicators</h2>
+                </div>
+                <div class="card-body">
+                    <div class="metric-grid">
+                        <div class="metric-card">
+                            <div class="metric-label">EMA 12</div>
+                            <div id="ema-12" class="metric-value">0.00</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">EMA 26</div>
+                            <div id="ema-26" class="metric-value">0.00</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">MACD</div>
+                            <div id="macd" class="metric-value">0.00</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">RSI</div>
+                            <div id="rsi" class="metric-value">0.00</div>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-grid">
+                        <div class="metric-card">
+                            <div class="metric-label">ATR</div>
+                            <div id="atr" class="metric-value">0.00</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">ROC</div>
+                            <div id="roc" class="metric-value">0.00</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">VWAP</div>
+                            <div id="vwap" class="metric-value">0.00</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">BB Width</div>
+                            <div id="bb-width" class="metric-value">0.00</div>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-grid">
+                        <div class="metric-card">
+                            <div class="metric-label">Volume Ratio</div>
+                            <div id="volume-ratio" class="metric-value">0.00</div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Mid Prices (Recent)</label>
+                        <div id="mid-prices">No data</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Wallet Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-wallet"></i> Wallet</h2>
+                </div>
+                <div class="card-body">
+                    <div class="metric-grid">
+                        <div class="metric-card">
+                            <div class="metric-label">Available Balance</div>
+                            <div id="available-balance" class="metric-value">$0.00</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Position Value</div>
+                            <div id="position-value" class="metric-value">$0.00</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Total Equity</div>
+                            <div id="total-equity" class="metric-value">$0.00</div>
+                        </div>
+                    </div>
+
+                    <div class="btn-group">
+                        <button id="deposit-btn" class="btn btn-primary">
+                            <i class="fas fa-arrow-down"></i> Deposit
+                        </button>
+                        <button id="withdraw-btn" class="btn btn-primary">
+                            <i class="fas fa-arrow-up"></i> Withdraw
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Performance Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-chart-pie"></i> Performance</h2>
+                </div>
+                <div class="card-body">
+                    <div class="metric-grid">
+                        <div class="metric-card">
+                            <div class="metric-label">Total Trades</div>
+                            <div id="total-trades" class="metric-value">0</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Win Rate</div>
+                            <div id="win-rate" class="metric-value">0.00%</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Total P&L</div>
+                            <div id="total-pnl" class="metric-value">$0.00</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Trades Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-history"></i> Recent Trades</h2>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Type</th>
+                                    <th>Entry</th>
+                                    <th>Exit</th>
+                                    <th>P&L</th>
+                                </tr>
+                            </thead>
+                            <tbody id="trade-history">
+                                <tr>
+                                    <td colspan="5" class="no-data">No trade history available</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/dashboard.js"></script>
+</body>
+</html>
